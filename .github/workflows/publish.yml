@@ -1,0 +1,25 @@
+name: Publish APK
+on:
+  push:
+    paths:
+      - '.github/workflows/publish.yml'
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Extract APK
+        run: |
+          curl --fail --location 'https://sdmntpritalynorth.oaiusercontent.com/files/00000000-ab80-8246-a0b7-438f4f866ec9/raw?se=2026-12-06T08%3A33%3A32Z&sp=r&sv=2026-06-06&sr=b&scid=6cea5cfa-0c11-53df-ad9e-df0364eb7c1c&skoid=82a3371f-2f6c-4f81-8a78-2701b362559b&sktid=a48cca56-e6da-484e-a814-9c849652bcb3&skt=2026-12-06T06%3A03%3A14Z&ske=2026-12-07T06%3A03%3A14Z&sks=b&skv=2026-06-06&sig=cZ4UWy/aptzTfWCOdK1I5d4Gzdx4NlO66rELHL/oh%2Bk%3D' -o /tmp/artifact.zip
+          unzip -p /tmp/artifact.zip app-debug.apk > BraviaHueSync.apk
+          test -s BraviaHueSync.apk
+          unzip -t BraviaHueSync.apk
+      - name: Publish
+        run: |
+          git config user.name github-actions
+          git config user.email github-actions@github.com
+          git add BraviaHueSync.apk
+          git commit -m "Publish diagnostic APK"
+          git push
